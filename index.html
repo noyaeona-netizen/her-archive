@@ -1,0 +1,497 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LIMERENCE</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+}
+
+body{
+background:#08080d;
+overflow:hidden;
+color:white;
+}
+
+.bg{
+position:fixed;
+inset:0;
+background:
+radial-gradient(circle at top left,#7b4dff55,transparent 35%),
+radial-gradient(circle at bottom right,#ff4fd855,transparent 35%),
+linear-gradient(180deg,#09090f,#11111b);
+animation:breathe 8s ease infinite;
+}
+
+@keyframes breathe{
+0%,100%{transform:scale(1);}
+50%{transform:scale(1.05);}
+}
+
+.container{
+position:relative;
+width:100%;
+max-width:430px;
+height:100vh;
+margin:auto;
+display:flex;
+align-items:center;
+justify-content:center;
+padding:22px;
+}
+
+.card{
+width:100%;
+padding:30px;
+border-radius:30px;
+background:rgba(255,255,255,.06);
+backdrop-filter:blur(24px);
+border:1px solid rgba(255,255,255,.08);
+box-shadow:0 20px 60px rgba(0,0,0,.45);
+animation:fade .35s ease;
+}
+
+@keyframes fade{
+from{
+opacity:0;
+transform:translateY(14px);
+}
+to{
+opacity:1;
+transform:none;
+}
+}
+
+.logo{
+font-size:42px;
+letter-spacing:5px;
+margin-bottom:16px;
+}
+
+.sub{
+line-height:1.9;
+opacity:.8;
+margin-bottom:32px;
+}
+
+button{
+width:100%;
+border:none;
+padding:16px;
+border-radius:18px;
+cursor:pointer;
+font-size:15px;
+transition:.25s;
+color:white;
+}
+
+.start-btn{
+background:linear-gradient(90deg,#7b4dff,#ff4fd8);
+}
+
+.option-btn{
+background:#171724;
+margin-top:12px;
+text-align:left;
+}
+
+.option-btn:hover{
+transform:translateY(-2px);
+background:#24243a;
+}
+
+.progress{
+height:6px;
+background:#ffffff10;
+border-radius:999px;
+overflow:hidden;
+margin-bottom:24px;
+}
+
+.progress-inner{
+height:100%;
+width:0%;
+background:linear-gradient(90deg,#7b4dff,#ff4fd8);
+transition:.3s;
+}
+
+.scene{
+font-size:13px;
+letter-spacing:2px;
+color:#b69cff;
+margin-bottom:18px;
+}
+
+.question{
+font-size:28px;
+line-height:1.6;
+margin-bottom:20px;
+}
+
+.hidden{
+display:none;
+}
+
+.loading{
+text-align:center;
+padding:60px 20px;
+}
+
+.spinner{
+width:60px;
+height:60px;
+border-radius:50%;
+border:3px solid rgba(255,255,255,.08);
+border-top-color:#b69cff;
+margin:auto;
+animation:spin 1s linear infinite;
+}
+
+@keyframes spin{
+to{
+transform:rotate(360deg);
+}
+}
+
+.loading-text{
+margin-top:24px;
+line-height:1.9;
+opacity:.7;
+}
+
+.result-name{
+font-size:34px;
+margin-top:10px;
+margin-bottom:8px;
+}
+
+.result-cn{
+color:#b69cff;
+margin-bottom:20px;
+}
+
+.result-desc{
+line-height:2;
+opacity:.84;
+}
+
+.tags{
+margin-top:22px;
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+
+.tag{
+padding:10px 14px;
+border-radius:999px;
+background:#ffffff10;
+font-size:13px;
+}
+
+.footer{
+margin-top:30px;
+opacity:.4;
+font-size:12px;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+
+<div class="container">
+
+<div class="card" id="home">
+
+<div class="logo">LIMERENCE</div>
+
+<div class="sub">
+我们只读取你在爱里的部分。<br><br>
+
+你的依恋、沉默、占有欲、
+都会留下人格痕迹。
+</div>
+
+<button class="start-btn" onclick="startTest()">
+开始人格读取
+</button>
+
+</div>
+
+<div class="card hidden" id="quiz">
+
+<div class="progress">
+<div class="progress-inner" id="progress"></div>
+</div>
+
+<div class="scene" id="scene"></div>
+
+<div class="question" id="question"></div>
+
+<div id="options"></div>
+
+</div>
+
+<div class="card hidden" id="loading">
+
+<div class="loading">
+
+<div class="spinner"></div>
+
+<div class="loading-text">
+正在读取你的情绪结构…<br>
+正在分析依恋模型…
+</div>
+
+</div>
+
+</div>
+
+<div class="card hidden" id="result">
+
+<div style="opacity:.7;font-size:13px;letter-spacing:2px;">
+人格读取完成
+</div>
+
+<div class="result-name" id="rname"></div>
+
+<div class="result-cn" id="rtitle"></div>
+
+<div class="result-desc" id="rdesc"></div>
+
+<div class="tags">
+<div class="tag" id="tag1"></div>
+<div class="tag" id="tag2"></div>
+<div class="tag" id="tag3"></div>
+</div>
+
+<button class="start-btn" onclick="location.reload()" style="margin-top:30px;">
+重新读取人格
+</button>
+
+<div class="footer">
+LIMERENCE Emotional Archive System
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+const questions = [
+
+{
+q:"她突然开始回复很慢。",
+options:[
+["假装没事，但会一直看消息","mirror"],
+["开始胡思乱想","glass"],
+["也故意冷下来","blackcat"],
+["直接问她是不是不开心","guardian"]
+]
+},
+
+{
+q:"关系刚变亲密时，你通常会：",
+options:[
+["很快投入情绪","tidal"],
+["一边靠近一边后退","ghost"],
+["保持冷静观察","void"],
+["想确认她是否认真","mirror"]
+]
+},
+
+{
+q:"你最害怕的关系状态是：",
+options:[
+["被忽视","glass"],
+["被控制","blackcat"],
+["被抛弃","tidal"],
+["被看穿脆弱","ghost"]
+]
+},
+
+{
+q:"吵架时你更容易：",
+options:[
+["情绪爆发","tidal"],
+["突然沉默","void"],
+["强装理性","blackcat"],
+["直接逃离关系","ghost"]
+]
+},
+
+{
+q:"她和别人关系很好时，你会：",
+options:[
+["吃醋但不说","blackcat"],
+["明显不开心","glass"],
+["假装无所谓","void"],
+["开始比较自己","mirror"]
+]
+}
+
+];
+
+const results = {
+
+mirror:{
+name:"Mirror Type",
+title:"镜像型",
+desc:"你会不断感知对方情绪。你很擅长共情，却也因此容易精神内耗。",
+tags:["高敏感","情绪共鸣","共情型"]
+},
+
+blackcat:{
+name:"Black Cat Type",
+title:"黑猫型",
+desc:"你习惯用冷淡保护自己。不是不爱，而是害怕失控。",
+tags:["慢热","防御机制","伪冷感"]
+},
+
+ghost:{
+name:"Ghost Type",
+title:"幽灵型",
+desc:"你一旦感到受伤，就会提前撤离关系。你总在消失前装作没事。",
+tags:["回避依恋","情绪逃离","低安全感"]
+},
+
+glass:{
+name:"Glass Type",
+title:"玻璃型",
+desc:"你很容易因为细节受伤。别人一句冷淡的话，就能让你反复失眠。",
+tags:["脆弱感","情绪内耗","依恋型"]
+},
+
+void:{
+name:"Void Type",
+title:"虚空型",
+desc:"你看起来理性平静，但其实很难真正信任别人。",
+tags:["距离感","理性外壳","情绪压抑"]
+},
+
+tidal:{
+name:"Tidal Type",
+title:"潮汐型",
+desc:"你的爱像潮水一样浓烈。你渴望极致亲密，也容易被情绪吞没。",
+tags:["浓烈情绪","占有欲","高投入"]
+},
+
+guardian:{
+name:"Guardian Type",
+title:"守护型",
+desc:"你总是习惯照顾别人，却很少真正表达自己的需求。",
+tags:["付出型","稳定感","照顾者"]
+}
+
+};
+
+let current = 0;
+let scores = {};
+
+function startTest(){
+
+document.getElementById("home").classList.add("hidden");
+document.getElementById("quiz").classList.remove("hidden");
+
+renderQuestion();
+
+}
+
+function renderQuestion(){
+
+const q = questions[current];
+
+document.getElementById("scene").innerText =
+"情绪场景 " + String(current + 1).padStart(2,"0");
+
+document.getElementById("question").innerText = q.q;
+
+document.getElementById("progress").style.width =
+((current)/questions.length)*100 + "%";
+
+const optionsDiv = document.getElementById("options");
+
+optionsDiv.innerHTML = "";
+
+q.options.forEach(option=>{
+
+const btn = document.createElement("button");
+
+btn.className = "option-btn";
+
+btn.innerText = option[0];
+
+btn.onclick = ()=>{
+
+scores[option[1]] = (scores[option[1]] || 0) + 1;
+
+current++;
+
+if(current < questions.length){
+
+renderQuestion();
+
+}else{
+
+showLoading();
+
+}
+
+};
+
+optionsDiv.appendChild(btn);
+
+});
+
+}
+
+function showLoading(){
+
+document.getElementById("quiz").classList.add("hidden");
+
+document.getElementById("loading").classList.remove("hidden");
+
+setTimeout(()=>{
+showResult();
+},2200);
+
+}
+
+function showResult(){
+
+document.getElementById("loading").classList.add("hidden");
+
+document.getElementById("result").classList.remove("hidden");
+
+let type = Object.keys(scores).reduce((a,b)=>
+scores[a] > scores[b] ? a : b
+);
+
+const r = results[type];
+
+document.getElementById("rname").innerText = r.name;
+document.getElementById("rtitle").innerText = r.title;
+document.getElementById("rdesc").innerText = r.desc;
+
+document.getElementById("tag1").innerText = r.tags[0];
+document.getElementById("tag2").innerText = r.tags[1];
+document.getElementById("tag3").innerText = r.tags[2];
+
+}
+
+</script>
+
+</body>
+</html>
